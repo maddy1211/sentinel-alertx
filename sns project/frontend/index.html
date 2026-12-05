@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL X — AI Cloud Failure Prediction & Safe Recovery Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">SX</div>
+        <div>
+          <div class="brand-name">SENTINEL <span class="accent-x">X</span></div>
+          <div class="brand-sub">AI Reliability Twin</div>
+        </div>
+      </div>
+
+      <div class="sim-banner-pill">
+        <span class="pulse-dot"></span>
+        <span>[SIMULATED] DIGITAL TWIN</span>
+      </div>
+
+      <nav class="nav-menu" id="sidebarNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">&#9635;</span>
+          <span>Operations Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="monitoring">
+          <span class="nav-icon">&#9673;</span>
+          <span>Infrastructure Monitoring</span>
+        </button>
+        <button class="nav-item" data-view="detection">
+          <span class="nav-icon">&#9888;</span>
+          <span>Failure Detection</span>
+          <span class="nav-badge hidden" id="navAnomalyBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="rca">
+          <span class="nav-icon">&#10022;</span>
+          <span>AI Root Cause Analysis</span>
+        </button>
+        <button class="nav-item" data-view="simulation">
+          <span class="nav-icon">&#9881;</span>
+          <span>Simulation &amp; Recovery</span>
+        </button>
+        <button class="nav-item" data-view="memory">
+          <span class="nav-icon">&#9783;</span>
+          <span>Learning Memory</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-icon">&#9636;</span>
+          <span>Performance Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sys-meta-row">
+          <span class="meta-label">Storage</span>
+          <span class="meta-pill" id="storageModeBadge">Loading...</span>
+        </div>
+        <div class="sys-meta-row">
+          <span class="meta-label">AI Engine</span>
+          <span class="meta-pill" id="geminiModeBadge">Loading...</span>
+        </div>
+        <div class="sidebar-guardrail">
+          HITL Safety Gate Active: No destructive OS/cloud action is ever executed.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Command Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="currentViewTitle">Operations Dashboard</h1>
+          <span class="sim-tag">[SIMULATED TELEMETRY]</span>
+        </div>
+        <div class="topbar-controls">
+          <div class="status-chip" id="topClusterStatus">
+            <span class="dot"></span>
+            <span id="topClusterStatusText">HEALTHY</span>
+          </div>
+          <div class="status-chip risk-low" id="topRiskChip">
+            Risk: <strong id="topRiskLabel">LOW (0)</strong>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="togglePollingBtn" title="Pause or resume live 2s telemetry polling">
+            Live: ON
+          </button>
+          <button class="btn btn-ghost btn-sm" id="stepTickBtn" title="Advance telemetry by 1 simulated tick">
+            +1 Tick
+          </button>
+          <button class="btn btn-outline-danger btn-sm" id="resetDemoBtn" title="Reset simulated cluster back to baseline">
+            Reset Demo
+          </button>
+        </div>
+      </header>
+
+      <!-- Notification Toast -->
+      <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- View Container -->
+      <main class="view-container">
+        <!-- VIEW 1: Operations Dashboard -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid">
+            <article class="kpi-card glass">
+              <div class="kpi-header">
+                <span>Cluster Status</span>
+                <span class="sim-mini">[SIMULATED]</span>
+              </div>
+              <div class="kpi-value mono" id="kpiServerStatus">HEALTHY</div>
+              <div class="kpi-sub" id="kpiDbStatus">DB: CONNECTED</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header">
+                <span>Failure Risk Score</span>
+                <span class="sim-mini">[PREDICTED]</span>
+              </div>
+              <div class="kpi-value mono" id="kpiRiskScore">12 / 100</div>
+              <div class="kpi-sub" id="kpiRiskLevel">Level: LOW</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header">
+                <span>Time-to-Failure</span>
+                <span class="sim-mini">[EWMA/OLS]</span>
+              </div>
+              <div class="kpi-value mono" id="kpiTtf">Stable</div>
+              <div class="kpi-sub" id="kpiPrimaryVector">Vector: nominal</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header">
+                <span>CPU / Memory</span>
+                <span class="sim-mini">[SIMULATED]</span>
+              </div>
+              <div class="kpi-value mono" id="kpiCpuMem">28% / 44%</div>
+              <div class="kpi-sub" id="kpiRps">Throughput: 420 req/s</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header">
+                <span>Latency / 5xx Errors</span>
+                <span class="sim-mini">[SIMULATED]</span>
+              </div>
+              <div class="kpi-value mono" id="kpiLatErr">42ms / 0.25%</div>
+              <div class="kpi-sub" id="kpiSilentCount">Silent Anomalies: 0</div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <!-- Fault Injection Demo Console -->
+            <article class="panel glass">
+              <div class="panel-head">
+                <div>
+                  <h2>Interactive Fault-Injection Console</h2>
+                  <p class="panel-desc">Trigger realistic failure modes to test silent anomaly detection, Gemini RCA, and digital-twin recovery.</p>
+                </div>
+                <span class="sim-tag">[DEMO CONTROLS]</span>
+              </div>
+              <div class="fault-grid" id="faultToggleGrid">
+                <button class="fault-btn" data-fault="memory_leak">
+                  <div class="fault-title">Simulate Memory Leak</div>
+                  <div class="fault-sub">Slow silent heap creep + GC latency drift</div>
+                </button>
+                <button class="fault-btn" data-fault="db_latency_spike">
+                  <div class="fault-title">Simulate DB Latency Spike</div>
+                  <div class="fault-sub">Pool saturation + query timeout storm</div>
+                </button>
+                <button class="fault-btn" data-fault="cpu_saturation">
+                  <div class="fault-title">Simulate CPU Saturation</div>
+                  <div class="fault-sub">Runaway worker threads + request queuing</div>
+                </button>
+                <button class="fault-btn" data-fault="cascade_failure">
+                  <div class="fault-title">Simulate Cascade Failure</div>
+                  <div class="fault-sub">Multi-vector memory, DB &amp; 5xx outage</div>
+                </button>
+              </div>
+              <div class="panel-actions-row">
+                <button class="btn btn-ghost btn-sm" id="clearFaultsBtn">Clear Active Faults</button>
+                <button class="btn btn-primary btn-sm" id="quickAdvance5Btn">Fast-Forward +5 Ticks</button>
+              </div>
+            </article>
+
+            <!-- Guided Autonomous Workflow -->
+            <article class="panel glass">
+              <div class="panel-head">
+                <div>
+                  <h2>Predictive Risk &amp; Action Pipeline</h2>
+                  <p class="panel-desc">Follow the closed-loop human-supervised workflow from silent detection to safe resolution.</p>
+                </div>
+              </div>
+              <div class="prediction-box" id="dashPredictionExplanation">
+                Evaluating rolling baseline and EWMA trajectory...
+              </div>
+              <div class="pipeline-steps">
+                <button class="pipe-step" data-nav="detection">
+                  <span class="step-num">1</span>
+                  <span>Inspect Silent Drift</span>
+                </button>
+                <button class="pipe-step" data-nav="rca" id="dashRunRcaBtn">
+                  <span class="step-num">2</span>
+                  <span>Run Gemini RCA</span>
+                </button>
+                <button class="pipe-step" data-nav="simulation" id="dashRunSimBtn">
+                  <span class="step-num">3</span>
+                  <span>Simulate Recovery</span>
+                </button>
+                <button class="pipe-step" data-nav="simulation">
+                  <span class="step-num">4</span>
+                  <span>Human Approval Gate</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Live Telemetry Pulse <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="dashOverviewChart"></canvas>
+              </div>
+            </article>
+
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Active Silent &amp; Predictive Alerts</h2>
+                <span class="meta-pill" id="dashAlertCountBadge">0 Active</span>
+              </div>
+              <div class="alert-feed" id="dashAlertFeed">
+                <div class="empty-state">No anomalies detected. Inject a fault to observe silent drift detection.</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: Infrastructure Monitoring -->
+        <section class="view" id="view-monitoring">
+          <div class="charts-grid-2">
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>CPU &amp; Memory Utilization (%) <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="infraCpuMemChart"></canvas></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Network Latency (ms) <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="infraLatencyChart"></canvas></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Error Rate (%) &amp; DB Pool Utilization (%) <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="infraErrorDbChart"></canvas></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>EWMA &amp; Forward Failure Trajectory (+12m) <span class="sim-mini">[PREDICTED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="infraProjectionChart"></canvas></div>
+            </article>
+          </div>
+
+          <article class="panel glass">
+            <div class="panel-head">
+              <h2>Simulated Cluster Node Health Matrix <span class="sim-mini">[SIMULATED]</span></h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Node ID</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>CPU %</th>
+                    <th>Memory %</th>
+                    <th>Latency</th>
+                    <th>Error Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="nodesTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 3: Failure Detection -->
+        <section class="view" id="view-detection">
+          <div class="two-col-grid">
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Memory: Rolling Baseline vs. Actual Drift <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="driftMemoryChart"></canvas></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Latency: Rolling Baseline vs. Actual Drift <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="driftLatencyChart"></canvas></div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Silent Failure Anomaly Feed</h2>
+                <span class="meta-pill" id="detectionScorePill">Anomaly Score: 0/100</span>
+              </div>
+              <div class="alert-feed" id="detectionAnomalyFeed">
+                <div class="empty-state">Cluster metrics match rolling baseline.</div>
+              </div>
+            </article>
+
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Z-Score &amp; Slope Drift Matrix</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>Baseline</th>
+                      <th>Actual</th>
+                      <th>Z-Score</th>
+                      <th>Slope/Tick</th>
+                      <th>State</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detectionMatrixBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 4: AI Root Cause Analysis -->
+        <section class="view" id="view-rca">
+          <article class="panel glass">
+            <div class="panel-head">
+              <div>
+                <h2>Gemini AI Root Cause Diagnostics</h2>
+                <p class="panel-desc">Grounded strictly in live telemetry, statistical Z-scores, and historical learning memory.</p>
+              </div>
+              <button class="btn btn-primary" id="runRcaBtn">Run Gemini RCA Diagnostic</button>
+            </div>
+            <div id="rcaResultContainer" class="rca-empty">
+              Click <strong>Run Gemini RCA Diagnostic</strong> to analyze current telemetry and anomalies.
+            </div>
+          </article>
+
+          <article class="panel glass">
+            <div class="panel-head">
+              <h2>Correlated Past Incidents (Learning Memory Matches)</h2>
+            </div>
+            <div id="rcaMemoryMatches" class="memory-grid">
+              <div class="empty-state">Run RCA to check historical knowledge base correlations.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW 5: Simulation & Recovery -->
+        <section class="view" id="view-simulation">
+          <article class="panel glass">
+            <div class="panel-head">
+              <div>
+                <h2>Digital-Twin Recovery Sandbox <span class="sim-tag">[SIMULATED]</span></h2>
+                <p class="panel-desc">Compare recovery time, overhead, and safety score across 4 strategies before human sign-off.</p>
+              </div>
+              <button class="btn btn-primary" id="runSimulationBtn">Run Recovery Simulation</button>
+            </div>
+            <div id="simSummaryBanner" class="prediction-box">
+              Click <strong>Run Recovery Simulation</strong> to benchmark 4 recovery strategies safely inside the digital twin.
+            </div>
+            <div class="chart-wrap"><canvas id="simCompareChart"></canvas></div>
+          </article>
+
+          <div id="simStrategiesGrid" class="strategy-grid"></div>
+
+          <!-- Human-in-the-Loop Approval Gate -->
+          <article class="panel glass hitl-panel" id="hitlApprovalPanel">
+            <div class="panel-head">
+              <div>
+                <h2>Human-in-the-Loop (HITL) Approval Gate</h2>
+                <p class="panel-desc">Safety Guardrail: Simulated recovery execution is blocked until an operator reviews benchmarks and explicitly confirms.</p>
+              </div>
+              <span class="meta-pill warn" id="hitlGateStatus">AWAITING SIMULATION</span>
+            </div>
+            <form id="hitlForm" class="hitl-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hitlStrategySelect">Selected Recovery Strategy</label>
+                  <select id="hitlStrategySelect" required>
+                    <option value="">Run simulation first...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="hitlOperatorInput">Operator Name / Role</label>
+                  <input type="text" id="hitlOperatorInput" value="Alex Rivera (SRE On-Call)" minlength="2" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="hitlNotesInput">Approval Rationale / Audit Notes</label>
+                <input type="text" id="hitlNotesInput" placeholder="Verified digital-twin safety score and low availability impact..." />
+              </div>
+              <label class="confirm-check">
+                <input type="checkbox" id="hitlConfirmCheckbox" />
+                <span>I explicitly confirm execution of this <strong>[SIMULATED]</strong> recovery strategy inside the digital twin after reviewing safety benchmarks.</span>
+              </label>
+              <div class="panel-actions-row">
+                <button type="submit" class="btn btn-emerald" id="hitlApproveBtn" disabled>
+                  Approve &amp; Execute Safe Recovery
+                </button>
+              </div>
+            </form>
+            <div id="hitlResolutionOutput" class="hidden"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 6: Learning Memory -->
+        <section class="view" id="view-memory">
+          <article class="panel glass">
+            <div class="panel-head">
+              <div>
+                <h2>Incident Learning Memory Knowledge Base</h2>
+                <p class="panel-desc">Resolved incidents and validated playbooks reused automatically when recurring telemetry patterns emerge.</p>
+              </div>
+              <div class="memory-stats">
+                <span class="meta-pill" id="memTotalEntries">0 Incidents</span>
+                <span class="meta-pill emerald" id="memTotalReuses">0 Pattern Reuses</span>
+              </div>
+            </div>
+            <div class="form-row">
+              <input type="search" id="memorySearchInput" class="search-input" placeholder="Filter by title, pattern tag (e.g. SILENT_MEMORY_CREEP), or strategy..." />
+            </div>
+            <div id="memoryActiveMatchesBanner" class="hidden"></div>
+            <div id="memoryCardsGrid" class="memory-grid"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 7: Performance Analytics -->
+        <section class="view" id="view-analytics">
+          <div class="kpi-grid">
+            <article class="kpi-card glass">
+              <div class="kpi-header"><span>Resolved Incidents</span><span class="sim-mini">[SIMULATED]</span></div>
+              <div class="kpi-value mono" id="anaTotalIncidents">0</div>
+              <div class="kpi-sub">Stored in Memory KB</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header"><span>Mean Time to Recovery</span><span class="sim-mini">[SIMULATED]</span></div>
+              <div class="kpi-value mono" id="anaMttr">0s</div>
+              <div class="kpi-sub">Digital-Twin Benchmark</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header"><span>Avg Error Rate Drop</span><span class="sim-mini">[BEFORE/AFTER]</span></div>
+              <div class="kpi-value mono emerald-text" id="anaErrDrop">0%</div>
+              <div class="kpi-sub">Post-Remediation</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header"><span>Avg Latency Reduction</span><span class="sim-mini">[BEFORE/AFTER]</span></div>
+              <div class="kpi-value mono emerald-text" id="anaLatDrop">0%</div>
+              <div class="kpi-sub">p95 Recovery Delta</div>
+            </article>
+            <article class="kpi-card glass">
+              <div class="kpi-header"><span>Downtime Prevented</span><span class="sim-mini">[ESTIMATED]</span></div>
+              <div class="kpi-value mono" id="anaDowntime">0 min</div>
+              <div class="kpi-sub">Proactive Mitigation</div>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Before vs. After Recovery: Error Rate &amp; Latency <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="analyticsBeforeAfterChart"></canvas></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-head">
+                <h2>Recovery Strategy Distribution <span class="sim-mini">[SIMULATED]</span></h2>
+              </div>
+              <div class="chart-wrap tall"><canvas id="analyticsStrategyChart"></canvas></div>
+            </article>
+          </div>
+
+          <article class="panel glass">
+            <div class="panel-head">
+              <h2>Resolution Audit Ledger <span class="sim-mini">[SIMULATED]</span></h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Incident ID</th>
+                    <th>Title</th>
+                    <th>Strategy Approved</th>
+                    <th>Operator</th>
+                    <th>MTTR</th>
+                    <th>Error Before &rarr; After</th>
+                    <th>Downtime Saved</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsLedgerBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

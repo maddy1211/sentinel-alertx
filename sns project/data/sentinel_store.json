@@ -1,0 +1,1077 @@
+{
+  "incidents": [
+    {
+      "incident_id": "INC-2026-7AEE",
+      "title": "Silent Unbounded Heap Memory Creep Prior to OOM",
+      "pattern_tags": [
+        "memory_leak"
+      ],
+      "root_cause": "Memory utilization has climbed to 57.5% with a positive regression slope of +1.33%/tick. Rising GC overhead is pushing latency to 74.38ms ahead of an estimated ~14.1 min threshold breach.",
+      "strategy_id": "graceful_pod_restart",
+      "strategy_name": "Graceful Rolling Pod Restart",
+      "severity": "HIGH",
+      "approved_by": "Alex Rivera (SRE On-Call)",
+      "approval_notes": "Operator verified simulation benchmarks and approved safe execution.",
+      "simulation_id": "SIM-B7393A1D",
+      "mttr_seconds": 55,
+      "downtime_prevented_min": 60,
+      "before_metrics": {
+        "cpu_percent": 96.0,
+        "memory_percent": 98.8,
+        "network_latency_ms": 658.87,
+        "error_rate_percent": 12.09
+      },
+      "after_metrics": {
+        "cpu_percent": 29.34,
+        "memory_percent": 43.82,
+        "network_latency_ms": 44.64,
+        "error_rate_percent": 0.27
+      },
+      "reuse_count": 0,
+      "created_at": "2026-12-06T01:40:13.755406+00:00",
+      "resolved_at": "2026-12-06T01:40:23.761436+00:00",
+      "seeded": false,
+      "simulated": true
+    },
+    {
+      "incident_id": "INC-2026-B499",
+      "title": "Database Connection Pool Saturation & Latency Escalation",
+      "pattern_tags": [
+        "db_latency_spike"
+      ],
+      "root_cause": "Telemetry shows DB pool utilization at 37.41% (status: CONNECTED) driving network latency to 97.91ms and elevating 5xx error rate to 0.66%.",
+      "strategy_id": "connection_pool_cache_reset",
+      "strategy_name": "Connection Pool Reset & Cache Flush",
+      "severity": "MEDIUM",
+      "approved_by": "Demo Lead",
+      "approval_notes": "Operator verified simulation benchmarks and approved safe execution.",
+      "simulation_id": "SIM-7DE7B1BD",
+      "mttr_seconds": 25,
+      "downtime_prevented_min": 35,
+      "before_metrics": {
+        "cpu_percent": 29.77,
+        "memory_percent": 43.4,
+        "network_latency_ms": 97.91,
+        "error_rate_percent": 0.66
+      },
+      "after_metrics": {
+        "cpu_percent": 29.08,
+        "memory_percent": 43.66,
+        "network_latency_ms": 39.63,
+        "error_rate_percent": 0.29
+      },
+      "reuse_count": 0,
+      "created_at": "2026-12-06T01:36:31.779988+00:00",
+      "resolved_at": "2026-12-06T01:36:31.788619+00:00",
+      "seeded": false,
+      "simulated": true
+    },
+    {
+      "incident_id": "INC-2026-0814",
+      "title": "Silent Heap Creep in Checkout Worker Pool",
+      "pattern_tags": [
+        "SILENT_MEMORY_CREEP",
+        "memory_leak"
+      ],
+      "root_cause": "Unbounded in-memory session cache retention in checkout-worker-03 drove gradual heap growth and GC pauses.",
+      "strategy_id": "graceful_pod_restart",
+      "strategy_name": "Graceful Rolling Pod Restart",
+      "severity": "HIGH",
+      "approved_by": "Site Reliability Lead (Seeded)",
+      "mttr_seconds": 44,
+      "downtime_prevented_min": 42,
+      "before_metrics": {
+        "cpu_percent": 68.4,
+        "memory_percent": 86.2,
+        "network_latency_ms": 248.0,
+        "error_rate_percent": 4.8
+      },
+      "after_metrics": {
+        "cpu_percent": 29.1,
+        "memory_percent": 44.5,
+        "network_latency_ms": 43.0,
+        "error_rate_percent": 0.26
+      },
+      "reuse_count": 4,
+      "created_at": "2026-11-22T01:34:36.516578+00:00",
+      "resolved_at": "2026-11-22T01:34:36.516578+00:00",
+      "seeded": true,
+      "simulated": true
+    },
+    {
+      "incident_id": "INC-2026-0902",
+      "title": "Primary PostgreSQL Pool Exhaustion & Query Queuing",
+      "pattern_tags": [
+        "DB_POOL_EXHAUSTION",
+        "SILENT_LATENCY_DRIFT",
+        "db_latency_spike"
+      ],
+      "root_cause": "Long-lived idle transactions saturated primary-pg-db-01 connection pool, cascading into API 504 timeouts.",
+      "strategy_id": "connection_pool_cache_reset",
+      "strategy_name": "Connection Pool Reset & Cache Flush",
+      "severity": "CRITICAL",
+      "approved_by": "Principal Cloud Architect (Seeded)",
+      "mttr_seconds": 28,
+      "downtime_prevented_min": 65,
+      "before_metrics": {
+        "cpu_percent": 74.0,
+        "memory_percent": 61.5,
+        "network_latency_ms": 620.0,
+        "error_rate_percent": 11.4
+      },
+      "after_metrics": {
+        "cpu_percent": 31.2,
+        "memory_percent": 46.8,
+        "network_latency_ms": 41.5,
+        "error_rate_percent": 0.24
+      },
+      "reuse_count": 7,
+      "created_at": "2026-11-27T01:34:36.516578+00:00",
+      "resolved_at": "2026-11-27T01:34:36.516578+00:00",
+      "seeded": true,
+      "simulated": true
+    },
+    {
+      "incident_id": "INC-2026-1019",
+      "title": "Burst Ingress CPU Thread Contention",
+      "pattern_tags": [
+        "CPU_CONTENTION",
+        "cpu_saturation"
+      ],
+      "root_cause": "Token-verification burst exhausted worker vCPU quota, stalling request scheduling.",
+      "strategy_id": "horizontal_autoscale_drain",
+      "strategy_name": "Horizontal Auto-Scale + Traffic Drain",
+      "severity": "HIGH",
+      "approved_by": "On-Call SRE (Seeded)",
+      "mttr_seconds": 52,
+      "downtime_prevented_min": 35,
+      "before_metrics": {
+        "cpu_percent": 93.1,
+        "memory_percent": 58.2,
+        "network_latency_ms": 385.0,
+        "error_rate_percent": 6.2
+      },
+      "after_metrics": {
+        "cpu_percent": 25.4,
+        "memory_percent": 45.0,
+        "network_latency_ms": 39.8,
+        "error_rate_percent": 0.21
+      },
+      "reuse_count": 2,
+      "created_at": "2026-12-02T01:34:36.516578+00:00",
+      "resolved_at": "2026-12-02T01:34:36.516578+00:00",
+      "seeded": true,
+      "simulated": true
+    },
+    {
+      "incident_id": "INC-2026-1104",
+      "title": "Downstream Payment Mesh Error Surge",
+      "pattern_tags": [
+        "ERROR_RATE_SURGE",
+        "SILENT_LATENCY_DRIFT"
+      ],
+      "root_cause": "Retry amplification against slow downstream gateway triggered cascading 5xx responses.",
+      "strategy_id": "circuit_breaker_throttle",
+      "strategy_name": "Adaptive Circuit Breaker & Shedding",
+      "severity": "MEDIUM",
+      "approved_by": "Release Commander (Seeded)",
+      "mttr_seconds": 21,
+      "downtime_prevented_min": 28,
+      "before_metrics": {
+        "cpu_percent": 59.0,
+        "memory_percent": 53.4,
+        "network_latency_ms": 310.0,
+        "error_rate_percent": 7.9
+      },
+      "after_metrics": {
+        "cpu_percent": 32.0,
+        "memory_percent": 48.1,
+        "network_latency_ms": 47.0,
+        "error_rate_percent": 0.34
+      },
+      "reuse_count": 4,
+      "created_at": "2026-12-05T01:34:36.516578+00:00",
+      "resolved_at": "2026-12-05T01:34:36.516578+00:00",
+      "seeded": true,
+      "simulated": true
+    }
+  ],
+  "rca_reports": [
+    {
+      "rca_id": "RCA-F916018D",
+      "created_at": "2026-12-06T02:25:54.926584+00:00",
+      "source": "deterministic-fallback",
+      "fallback_reason": "GEMINI_API_KEY not configured; using grounded deterministic RCA analyzer.",
+      "incident_title": "Cluster Operating Within Healthy Telemetry Baseline",
+      "root_cause_summary": "All primary indicators remain nominal: CPU 28.54%, Memory 43.99%, Latency 42.47ms, Error Rate 0.27%, DB Status CONNECTED.",
+      "primary_component": "prod-api-cluster-01",
+      "severity": "LOW",
+      "evidence_chain": [
+        "CPU 28.54%, Memory 43.99%, Latency 42.47ms, Error Rate 0.27%.",
+        "Prediction engine risk score: 11/100 (LOW)."
+      ],
+      "contributing_factors": [
+        "Server health status: HEALTHY | DB status: CONNECTED",
+        "Predicted Time-to-Failure: Stable (> 120 min)"
+      ],
+      "recommended_remediation": "No urgent intervention needed. Continue passive EWMA drift monitoring.",
+      "recommended_strategy_id": "horizontal_autoscale_drain",
+      "confidence_score": 70,
+      "matched_memory_ids": [],
+      "simulated": true
+    },
+    {
+      "rca_id": "RCA-F4C575A1",
+      "created_at": "2026-12-06T01:39:02.687177+00:00",
+      "source": "deterministic-fallback",
+      "fallback_reason": "GEMINI_API_KEY not configured; using grounded deterministic RCA analyzer.",
+      "incident_title": "Silent Unbounded Heap Memory Creep Prior to OOM",
+      "root_cause_summary": "Memory utilization has climbed to 57.5% with a positive regression slope of +1.33%/tick. Rising GC overhead is pushing latency to 74.38ms ahead of an estimated ~14.1 min threshold breach.",
+      "primary_component": "checkout-worker-03",
+      "severity": "HIGH",
+      "evidence_chain": [
+        "Memory Utilization drifted to 57.5% (baseline 44.68%, Z=10.68, slope=1.91%/tick).",
+        "Network Latency drifted to 74.38ms (baseline 44.37ms, Z=6.67, slope=4.5ms/tick)."
+      ],
+      "contributing_factors": [
+        "Server health status: HEALTHY | DB status: CONNECTED",
+        "Predicted Time-to-Failure: ~14.1 min",
+        "Matches historical incident INC-2026-0814 (98% similarity; previously resolved via Graceful Rolling Pod Restart)."
+      ],
+      "recommended_remediation": "Simulate Graceful Rolling Pod Restart to drain active worker requests, reclaim leaked heap memory, and verify readiness probes before re-enabling traffic.",
+      "recommended_strategy_id": "graceful_pod_restart",
+      "confidence_score": 94,
+      "matched_memory_ids": [
+        "INC-2026-0814",
+        "INC-2026-0902",
+        "INC-2026-1104"
+      ],
+      "simulated": true
+    },
+    {
+      "rca_id": "RCA-9790C38F",
+      "created_at": "2026-12-06T01:36:31.771373+00:00",
+      "source": "deterministic-fallback",
+      "fallback_reason": "GEMINI_API_KEY not configured; using grounded deterministic RCA analyzer.",
+      "incident_title": "Database Connection Pool Saturation & Latency Escalation",
+      "root_cause_summary": "Telemetry shows DB pool utilization at 37.41% (status: CONNECTED) driving network latency to 97.91ms and elevating 5xx error rate to 0.66%.",
+      "primary_component": "primary-pg-db-01",
+      "severity": "MEDIUM",
+      "evidence_chain": [
+        "Network Latency drifted to 97.91ms (baseline 44.37ms, Z=11.9, slope=4.84ms/tick).",
+        "HTTP 5xx Error Rate drifted to 0.66% (baseline 0.29%, Z=2.44, slope=0.02%/tick)."
+      ],
+      "contributing_factors": [
+        "Server health status: HEALTHY | DB status: CONNECTED",
+        "Predicted Time-to-Failure: Stable (> 120 min)",
+        "Matches historical incident INC-2026-0902 (98% similarity; previously resolved via Connection Pool Reset & Cache Flush)."
+      ],
+      "recommended_remediation": "Simulate Connection Pool Reset & Cache Flush to release hung database leases and restore p95 query latency below 65ms prior to operator sign-off.",
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "confidence_score": 94,
+      "matched_memory_ids": [
+        "INC-2026-0902",
+        "INC-2026-1104"
+      ],
+      "simulated": true
+    }
+  ],
+  "simulations": [
+    {
+      "simulation_id": "SIM-FF0C265D",
+      "created_at": "2026-12-06T02:28:29.061791+00:00",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "recommended_strategy_name": "Connection Pool Reset & Cache Flush",
+      "baseline_telemetry": {
+        "cpu_percent": 27.74,
+        "memory_percent": 43.77,
+        "network_latency_ms": 41.96,
+        "error_rate_percent": 0.31,
+        "db_pool_utilization_percent": 31.33,
+        "server_status": "HEALTHY"
+      },
+      "active_faults": [],
+      "risk_level": "LOW",
+      "risk_score": 11,
+      "strategies": [
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 27,
+          "resource_overhead_percent": 9.2,
+          "availability_impact_percent": 1.0,
+          "success_probability": 90.4,
+          "safety_score": 90.5,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 43.9,
+            "network_latency_ms": 42.0,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.0
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 59,
+          "resource_overhead_percent": 22.6,
+          "availability_impact_percent": 0.5,
+          "success_probability": 91.2,
+          "safety_score": 90.1,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.0,
+            "memory_percent": 43.9,
+            "network_latency_ms": 42.0,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 44,
+          "resource_overhead_percent": 14.4,
+          "availability_impact_percent": 1.5,
+          "success_probability": 89.6,
+          "safety_score": 88.2,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 44.0,
+            "network_latency_ms": 42.0,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 20,
+          "resource_overhead_percent": 5.1,
+          "availability_impact_percent": 4.75,
+          "success_probability": 84.4,
+          "safety_score": 79.7,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 43.9,
+            "network_latency_ms": 42.0,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-F916018D",
+      "simulated": true
+    },
+    {
+      "simulation_id": "SIM-63A7E5AC",
+      "created_at": "2026-12-06T02:26:40.628726+00:00",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "recommended_strategy_name": "Connection Pool Reset & Cache Flush",
+      "baseline_telemetry": {
+        "cpu_percent": 28.03,
+        "memory_percent": 43.76,
+        "network_latency_ms": 39.66,
+        "error_rate_percent": 0.3,
+        "db_pool_utilization_percent": 31.45,
+        "server_status": "HEALTHY"
+      },
+      "active_faults": [],
+      "risk_level": "LOW",
+      "risk_score": 10,
+      "strategies": [
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 27,
+          "resource_overhead_percent": 9.2,
+          "availability_impact_percent": 1.0,
+          "success_probability": 90.4,
+          "safety_score": 90.5,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.4,
+            "memory_percent": 43.9,
+            "network_latency_ms": 41.9,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.0
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 59,
+          "resource_overhead_percent": 22.5,
+          "availability_impact_percent": 0.5,
+          "success_probability": 91.2,
+          "safety_score": 90.1,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.1,
+            "memory_percent": 43.9,
+            "network_latency_ms": 41.1,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.2
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 44,
+          "resource_overhead_percent": 14.3,
+          "availability_impact_percent": 1.5,
+          "success_probability": 89.6,
+          "safety_score": 88.2,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.4,
+            "memory_percent": 44.0,
+            "network_latency_ms": 41.1,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.2
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 20,
+          "resource_overhead_percent": 5.1,
+          "availability_impact_percent": 4.75,
+          "success_probability": 84.4,
+          "safety_score": 79.7,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.4,
+            "memory_percent": 43.9,
+            "network_latency_ms": 41.1,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.2
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-F916018D",
+      "simulated": true
+    },
+    {
+      "simulation_id": "SIM-634A0F49",
+      "created_at": "2026-12-06T02:26:24.763456+00:00",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "recommended_strategy_name": "Connection Pool Reset & Cache Flush",
+      "baseline_telemetry": {
+        "cpu_percent": 30.49,
+        "memory_percent": 44.75,
+        "network_latency_ms": 46.57,
+        "error_rate_percent": 0.27,
+        "db_pool_utilization_percent": 34.63,
+        "server_status": "HEALTHY"
+      },
+      "active_faults": [],
+      "risk_level": "LOW",
+      "risk_score": 14,
+      "strategies": [
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 28,
+          "resource_overhead_percent": 9.3,
+          "availability_impact_percent": 1.0,
+          "success_probability": 90.4,
+          "safety_score": 90.5,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 28.3,
+            "memory_percent": 44.3,
+            "network_latency_ms": 42.3,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.2
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 60,
+          "resource_overhead_percent": 22.8,
+          "availability_impact_percent": 0.5,
+          "success_probability": 91.2,
+          "safety_score": 90.0,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.2,
+            "memory_percent": 44.3,
+            "network_latency_ms": 43.7,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 32.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 45,
+          "resource_overhead_percent": 14.5,
+          "availability_impact_percent": 1.5,
+          "success_probability": 89.6,
+          "safety_score": 88.2,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 28.3,
+            "memory_percent": 44.0,
+            "network_latency_ms": 43.7,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 32.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 20,
+          "resource_overhead_percent": 5.2,
+          "availability_impact_percent": 4.75,
+          "success_probability": 84.4,
+          "safety_score": 79.7,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 28.3,
+            "memory_percent": 44.3,
+            "network_latency_ms": 43.7,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 32.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-F916018D",
+      "simulated": true
+    },
+    {
+      "simulation_id": "SIM-FCB9BAB1",
+      "created_at": "2026-12-06T02:26:01.405426+00:00",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "recommended_strategy_name": "Connection Pool Reset & Cache Flush",
+      "baseline_telemetry": {
+        "cpu_percent": 27.69,
+        "memory_percent": 45.05,
+        "network_latency_ms": 40.65,
+        "error_rate_percent": 0.32,
+        "db_pool_utilization_percent": 31.22,
+        "server_status": "HEALTHY"
+      },
+      "active_faults": [],
+      "risk_level": "LOW",
+      "risk_score": 15,
+      "strategies": [
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 28,
+          "resource_overhead_percent": 9.3,
+          "availability_impact_percent": 1.0,
+          "success_probability": 90.4,
+          "safety_score": 90.5,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 44.4,
+            "network_latency_ms": 41.9,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.0
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 60,
+          "resource_overhead_percent": 22.8,
+          "availability_impact_percent": 0.5,
+          "success_probability": 91.2,
+          "safety_score": 90.0,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.0,
+            "memory_percent": 44.4,
+            "network_latency_ms": 41.5,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 45,
+          "resource_overhead_percent": 14.5,
+          "availability_impact_percent": 1.5,
+          "success_probability": 89.6,
+          "safety_score": 88.2,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 44.1,
+            "network_latency_ms": 41.5,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 20,
+          "resource_overhead_percent": 5.2,
+          "availability_impact_percent": 4.75,
+          "success_probability": 84.4,
+          "safety_score": 79.7,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 44.4,
+            "network_latency_ms": 41.5,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.1
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-F916018D",
+      "simulated": true
+    },
+    {
+      "simulation_id": "SIM-B7393A1D",
+      "created_at": "2026-12-06T01:40:13.755406+00:00",
+      "status": "APPROVED_EXECUTED",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "graceful_pod_restart",
+      "recommended_strategy_name": "Graceful Rolling Pod Restart",
+      "baseline_telemetry": {
+        "cpu_percent": 96.0,
+        "memory_percent": 98.8,
+        "network_latency_ms": 568.08,
+        "error_rate_percent": 10.19,
+        "db_pool_utilization_percent": 34.72,
+        "server_status": "CRITICAL"
+      },
+      "active_faults": [
+        "memory_leak"
+      ],
+      "risk_level": "CRITICAL",
+      "risk_score": 99,
+      "strategies": [
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 55,
+          "resource_overhead_percent": 17.5,
+          "availability_impact_percent": 1.02,
+          "success_probability": 97.4,
+          "safety_score": 93.8,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 35.3,
+            "memory_percent": 46.7,
+            "network_latency_ms": 105.1,
+            "error_rate_percent": 0.61,
+            "db_pool_utilization_percent": 31.4
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 75,
+          "resource_overhead_percent": 27.4,
+          "availability_impact_percent": 0.34,
+          "success_probability": 91.4,
+          "safety_score": 89.8,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 30.5,
+            "memory_percent": 50.6,
+            "network_latency_ms": 105.1,
+            "error_rate_percent": 0.61,
+            "db_pool_utilization_percent": 31.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 22,
+          "resource_overhead_percent": 6.2,
+          "availability_impact_percent": 3.23,
+          "success_probability": 91.4,
+          "safety_score": 87.1,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 35.3,
+            "memory_percent": 50.6,
+            "network_latency_ms": 105.1,
+            "error_rate_percent": 0.61,
+            "db_pool_utilization_percent": 31.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 35,
+          "resource_overhead_percent": 11.2,
+          "availability_impact_percent": 0.68,
+          "success_probability": 79.9,
+          "safety_score": 84.0,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 35.3,
+            "memory_percent": 50.6,
+            "network_latency_ms": 73.6,
+            "error_rate_percent": 0.61,
+            "db_pool_utilization_percent": 31.2
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-F4C575A1",
+      "simulated": true,
+      "approved_at": "2026-12-06T01:40:23.760286+00:00",
+      "approved_by": "Alex Rivera (SRE On-Call)",
+      "approved_strategy_id": "graceful_pod_restart"
+    },
+    {
+      "simulation_id": "SIM-7DE7B1BD",
+      "created_at": "2026-12-06T01:36:31.779988+00:00",
+      "status": "APPROVED_EXECUTED",
+      "requires_human_approval": true,
+      "recommended_strategy_id": "connection_pool_cache_reset",
+      "recommended_strategy_name": "Connection Pool Reset & Cache Flush",
+      "baseline_telemetry": {
+        "cpu_percent": 29.77,
+        "memory_percent": 43.4,
+        "network_latency_ms": 97.91,
+        "error_rate_percent": 0.66,
+        "db_pool_utilization_percent": 37.41,
+        "server_status": "HEALTHY"
+      },
+      "active_faults": [
+        "db_latency_spike"
+      ],
+      "risk_level": "MEDIUM",
+      "risk_score": 39,
+      "strategies": [
+        {
+          "strategy_id": "connection_pool_cache_reset",
+          "name": "Connection Pool Reset & Cache Flush",
+          "category": "Database & State Tier Recovery",
+          "description": "Recycles stale PgBouncer/DB pool sockets, purges lock-contended query caches, and re-establishes clean connections.",
+          "simulated_recovery_time_sec": 25,
+          "resource_overhead_percent": 9.9,
+          "availability_impact_percent": 0.68,
+          "success_probability": 98.5,
+          "safety_score": 96.3,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Identify idle/hung transactions holding DB pool leases",
+            "[SIMULATED] Flush stale connection pool sockets and L2 query cache",
+            "[SIMULATED] Re-warm 24 healthy pooled connections with exponential backoff",
+            "[SIMULATED] Verify DB pool utilization < 40% and p95 latency < 65ms"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 43.9,
+            "network_latency_ms": 45.4,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.3
+          },
+          "simulated": true,
+          "is_safest_recommended": true
+        },
+        {
+          "strategy_id": "circuit_breaker_throttle",
+          "name": "Adaptive Circuit Breaker & Shedding",
+          "category": "Blast-Radius Containment",
+          "description": "Enables adaptive rate-limiting on non-critical endpoints to halt error cascades while core transactions complete.",
+          "simulated_recovery_time_sec": 13,
+          "resource_overhead_percent": 5.5,
+          "availability_impact_percent": 3.23,
+          "success_probability": 98.5,
+          "safety_score": 91.8,
+          "fit_for_active_anomalies": true,
+          "execution_steps": [
+            "[SIMULATED] Engage adaptive token-bucket rate limiter on burst routes",
+            "[SIMULATED] Trip circuit breaker for failing downstream dependency calls",
+            "[SIMULATED] Serve cached/degraded fallback responses to stop 5xx cascade",
+            "[SIMULATED] Gradually probe half-open state as error rate drops < 0.5%"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.3,
+            "memory_percent": 43.9,
+            "network_latency_ms": 48.7,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 31.8
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "horizontal_autoscale_drain",
+          "name": "Horizontal Auto-Scale + Traffic Drain",
+          "category": "Elastic Capacity & Load Shifting",
+          "description": "Provisions standby replica pods, shifts ingress traffic away from hot instances, and rebalances worker queues.",
+          "simulated_recovery_time_sec": 66,
+          "resource_overhead_percent": 24.1,
+          "availability_impact_percent": 0.5,
+          "success_probability": 72.0,
+          "safety_score": 77.4,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Spin up +2 stateless replica pods in secondary availability zone",
+            "[SIMULATED] Shift 65% ingress weight to newly warmed healthy replicas",
+            "[SIMULATED] Drain saturated worker queue and rebalance thread pools",
+            "[SIMULATED] Confirm cluster CPU & latency return within SLA envelope"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 27.1,
+            "memory_percent": 43.8,
+            "network_latency_ms": 63.2,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 33.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        },
+        {
+          "strategy_id": "graceful_pod_restart",
+          "name": "Graceful Rolling Pod Restart",
+          "category": "Memory & Process Hygiene",
+          "description": "Drains active requests from degraded pods, recycles heap memory via rolling restart, and verifies readiness probes.",
+          "simulated_recovery_time_sec": 49,
+          "resource_overhead_percent": 15.4,
+          "availability_impact_percent": 1.5,
+          "success_probability": 72.0,
+          "safety_score": 76.6,
+          "fit_for_active_anomalies": false,
+          "execution_steps": [
+            "[SIMULATED] Mark target pod readiness probe OUT_OF_SERVICE",
+            "[SIMULATED] Drain in-flight HTTP/gRPC requests (15s grace window)",
+            "[SIMULATED] Rolling-restart worker containers to reclaim leaked heap",
+            "[SIMULATED] Validate memory baseline <= 48% before rejoining load balancer"
+          ],
+          "post_recovery_telemetry": {
+            "cpu_percent": 28.1,
+            "memory_percent": 44.0,
+            "network_latency_ms": 63.2,
+            "error_rate_percent": 0.18,
+            "db_pool_utilization_percent": 33.4
+          },
+          "simulated": true,
+          "is_safest_recommended": false
+        }
+      ],
+      "rca_id": "RCA-9790C38F",
+      "simulated": true,
+      "approved_at": "2026-12-06T01:36:31.787976+00:00",
+      "approved_by": "Demo Lead",
+      "approved_strategy_id": "connection_pool_cache_reset"
+    }
+  ]
+}
